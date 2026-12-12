@@ -1,0 +1,17 @@
+# trj-protocol
+
+> Stop-hook enforcement (exit 2) & token-saving Task · Report · Journal protocol bridging one chat orchestrator (Claude, Antigravity) with multiple parallel terminal coding agents (Claude Code, Cursor, Codex).
+
+## Quick Install
+- Clone: `git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/.trj-protocol`
+- Setup in any git repo: `bash ~/.trj-protocol/init.sh --hooks`
+- Optional external memory (Obsidian / Drive / iCloud): `bash ~/.trj-protocol/init.sh --hooks --link ~/Notes/project`
+
+## Core Files
+- `trj.json`: Machine-readable manifest for automated tools and agents.
+- `init.sh`: Initializes `_TRJ/JOURNAL.md`, `.trj/link`, and wires Claude Code `SessionStart` + `Stop` hooks in `.claude/settings.local.json`.
+- `hooks/session_start.sh`: Injects last 15 lines of `JOURNAL.md` and snapshots git state (`HEAD`, `git status`, `JOURNAL.md` hash).
+- `hooks/stop_check.sh`: Exits with code `2` if git repo changed during the session without updating `JOURNAL.md`.
+- `adapters/`: Ready-to-copy instructions (`CLAUDE.md`, `SKILL.md`, `AGENTS.md`).
+- `templates/en/`: `TASK.md`, `REPORT.md`, `JOURNAL.md`.
+- `examples/001-auth-timeout/`: Complete 1-task cycle example.

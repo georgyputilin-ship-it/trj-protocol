@@ -25,7 +25,7 @@ Built-in memory and auto-compaction in Claude, Cursor, or Antigravity summarize 
 | Context gets lossy as the project grows | **Zero context loss:** `JOURNAL.md` + `REPORT_*.md` form a clean, permanent project spine |
 | Constant copy-pasting between chat and terminal windows | **Zero copy-paste:** just say *"run TASK_002"* or *"check REPORT_001"* — both sides read `_TRJ/` |
 | One agent per chat, messy parallel runs | **1 Orchestrator → N Terminals:** run 2–3 terminal agents in parallel under one chat planner |
-| Token cost spikes on every new session (~10k–20k tokens) | **Token-saving by design:** `SessionStart` loads only the last 15 lines of `JOURNAL.md` (~250 tokens) |
+| Token cost spikes on every new session (re-explaining history) | **Token-saving by design:** `SessionStart` loads only the last 15 lines of `JOURNAL.md` (~250 tokens) |
 | Agents ignore *"please update memory.md"* prompts | **Hard `Stop` hook (`exit 2`):** blocks exit if code changed without updating `JOURNAL.md` |
 | `memory-bank/` folders pollute `git log` | **Clean git:** optional `.trj/link` stores `_TRJ/` outside git (Obsidian, Drive, iCloud) |
 

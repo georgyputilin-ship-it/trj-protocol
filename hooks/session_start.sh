@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # trj-protocol SessionStart hook
-# Loads the tail of JOURNAL.md into agent context and snapshots git state.
+# Loads the tail of JOURNAL.md into agent context and snapshots git + journal state.
 # Always exits 0 (non-blocking).
 
 set -u
@@ -51,6 +51,8 @@ if [ ! -f "$JOURNAL_PATH" ]; then
 fi
 
 echo "$JOURNAL_PATH" > "$CACHE_DIR/journal_$SID"
+shasum "$JOURNAL_PATH" 2>/dev/null | cut -c1-40 > "$CACHE_DIR/jhash_$SID" || true
+
 echo "--- [trj] Recent journal entries ($JOURNAL_PATH) ---"
 tail -n 15 "$JOURNAL_PATH"
 echo "--- [trj] End of recent journal ---"

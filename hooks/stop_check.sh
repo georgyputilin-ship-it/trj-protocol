@@ -15,7 +15,6 @@ SID=${SID:-default}
 [ -f "$CACHE_DIR/start_$SID" ] && [ -f "$CACHE_DIR/journal_$SID" ] || exit 0
 
 DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
-START=$(cat "$CACHE_DIR/start_$SID")
 JOURNAL_PATH=$(cat "$CACHE_DIR/journal_$SID")
 
 CHANGED=0
@@ -30,8 +29,11 @@ S1=$(git -C "$DIR" status --porcelain 2>/dev/null | shasum | cut -c1-40 || true)
 [ "$CHANGED" -eq 0 ] && exit 0
 
 if [ -f "$JOURNAL_PATH" ]; then
-  MTIME=$(python3 -c "import os,sys; print(int(os.path.getmtime(sys.argv[1])))" "$JOURNAL_PATH" 2>/dev/null || echo 0)
-  [ "$MTIME" -ge "$START" ] && exit 0
+  JH0=$(cat "$CACHE_DIR/jhash_$SID" 2>/dev/null || true)
+  JH1=$(shasum "$JOURNAL_PATH" 2>/dev/null | cut -c1-40 || true)
+  if [ -n "$JH0" ] && [ "$JH0" != "$JH1" ]; then
+    exit 0
+  fi
 fi
 
 echo "[trj] Repo has changes from this session, but JOURNAL.md was not updated. Append an entry to $JOURNAL_PATH (format: '## YYYY-MM-DD HH:MM · <task> · <summary>') before finishing." >&2

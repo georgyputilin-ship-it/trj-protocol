@@ -1,0 +1,39 @@
+{
+  "name": "trj-protocol",
+  "version": "1.0.0",
+  "description": "Task · Report · Journal — lightweight protocol and Stop-hook (exit 2) bridging chat planners and parallel terminal coding agents.",
+  "homepage": "https://github.com/georgyputilin-ship-it/trj-protocol",
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "claude-code-hooks",
+    "antigravity",
+    "cursor",
+    "codex",
+    "multi-agent",
+    "context-management",
+    "token-optimization",
+    "vibecoding"
+  ],
+  "install": {
+    "clone": "git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/.trj-protocol",
+    "init_local": "bash ~/.trj-protocol/init.sh --hooks",
+    "init_external": "bash ~/.trj-protocol/init.sh --hooks --link ~/Notes/my-project"
+  },
+  "artifacts": {
+    "task": "_TRJ/TASK_<NNN>_<slug>.md",
+    "report": "_TRJ/REPORT_<NNN>_<slug>.md",
+    "journal": "_TRJ/JOURNAL.md"
+  },
+  "hooks": {
+    "SessionStart": "hooks/session_start.sh",
+    "Stop": "hooks/stop_check.sh"
+  },
+  "adapters": {
+    "claude_code": "adapters/CLAUDE.md",
+    "antigravity": "adapters/SKILL.md",
+    "cursor_and_codex": "adapters/AGENTS.md"
+  },
+  "templates": "templates/en/"
+}
