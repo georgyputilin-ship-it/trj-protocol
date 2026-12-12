@@ -35,16 +35,20 @@ Built-in memory and auto-compaction in Claude, Cursor, or Antigravity summarize 
 
 ```mermaid
 flowchart LR
-    O["1 Chat Orchestrator<br/>(Claude / Antigravity)"] -->|"TASK_001"| A1["Terminal Agent 1<br/>(Backend)"]
-    O -->|"TASK_002"| A2["Terminal Agent 2<br/>(Frontend / Tests)"]
-    O -->|"TASK_003"| A3["Terminal Agent 3<br/>(Docs / Infra)"]
+    O["1 Chat Orchestrator<br/>(Claude / Antigravity)"] -->|"TASK_001..003"| A1["Terminal Agent 1"]
+    O -->|"TASK_002"| A2["Terminal Agent 2"]
+    O -->|"TASK_003"| A3["Terminal Agent 3"]
 
-    A1 -->|"REPORT_001"| J[("_TRJ/ Shared Memory<br/>JOURNAL.md · REPORTs")]
-    A2 -->|"REPORT_002"| J
-    A3 -->|"REPORT_003"| J
+    A1 -->|"REPORT_001"| O
+    A2 -->|"REPORT_002"| O
+    A3 -->|"REPORT_003"| O
 
-    J -->|"SessionStart tail (15 lines)<br/>No copy-paste"| O
+    A1 --> J[("JOURNAL.md<br/>Shared Cross-Agent Log")]
+    A2 --> J
+    A3 --> J
+
     J -.->|"Stop-hook (exit 2)<br/>blocks exit if unlogged"| A1
+    J -->|"SessionStart tail (15 lines)<br/>No copy-paste"| O
 ```
 
 You don't need a heavy enterprise framework. `trj-protocol` gives you the core **Task → Report → Journal** spine so you can assemble your own personal harness around any CLI/IDE agent.
