@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Initialize a _TRJ/ directory in the current project or at an external path.
+# Initialize _TRJ/ memory and optionally wire Claude Code hooks in one command.
 # Usage:
-#   bash init.sh                        # creates ./_TRJ (EN templates)
-#   bash init.sh --lang ru              # creates ./_TRJ (RU templates)
-#   bash init.sh --link ~/Notes/myproj  # creates _TRJ in external dir and writes .trj/link
+#   bash init.sh                        # creates ./_TRJ/JOURNAL.md
+#   bash init.sh --hooks                # also wires SessionStart/Stop hooks in .claude/settings.local.json
+#   bash init.sh --link ~/Notes/myproj  # stores _TRJ/ externally and links via .trj/link
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LANG_CODE="en"
 EXTERNAL_DIR=""
+INSTALL_HOOKS=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --lang)
-      LANG_CODE="${2:-en}"
-      shift 2
+    --hooks)
+      INSTALL_HOOKS=1
+      shift
       ;;
     --link)
       EXTERNAL_DIR="${2:-}"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: bash init.sh [--lang en|ru] [--link <external-project-dir>]"
+      echo "Usage: bash init.sh [--hooks] [--link <external-project-dir>]"
       exit 0
       ;;
     *)
@@ -32,32 +32,46 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ "$LANG_CODE" != "en" ] && [ "$LANG_CODE" != "ru" ]; then
-  echo "Unsupported --lang: $LANG_CODE (use 'en' or 'ru')" >&2
-  exit 1
-fi
-
-TPL_DIR="$SCRIPT_DIR/templates/$LANG_CODE"
-
-if [ "$LANG_CODE" = "ru" ]; then
-  JOURNAL_NAME="ЖУРНАЛ.md"
-else
-  JOURNAL_NAME="JOURNAL.md"
-fi
+TPL_DIR="$SCRIPT_DIR/templates/en"
 
 if [ -n "$EXTERNAL_DIR" ]; then
   TARGET_PROJECT="${EXTERNAL_DIR/#\~/$HOME}"
   TRJ_DIR="$TARGET_PROJECT/_TRJ"
   mkdir -p "$TRJ_DIR" ".trj"
-  [ -f "$TRJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/$JOURNAL_NAME"
+  [ -f "$TRJ_DIR/JOURNAL.md" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/JOURNAL.md"
   cat > ".trj/link" <<EOF
 PROJECT_DIR=$EXTERNAL_DIR
-JOURNAL=_TRJ/$JOURNAL_NAME
+JOURNAL=_TRJ/JOURNAL.md
 EOF
   echo "[trj] Initialized external memory at $TRJ_DIR and linked via .trj/link"
 else
   TRJ_DIR="./_TRJ"
   mkdir -p "$TRJ_DIR"
-  [ -f "$TRJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/$JOURNAL_NAME"
+  [ -f "$TRJ_DIR/JOURNAL.md" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/JOURNAL.md"
   echo "[trj] Initialized local memory at $TRJ_DIR"
+fi
+
+if [ "$INSTALL_HOOKS" -eq 1 ]; then
+  mkdir -p ".claude"
+  SETTINGS_FILE=".claude/settings.local.json"
+  python3 - "$SETTINGS_FILE" "$SCRIPT_DIR" <<'PY'
+import json, os, sys
+
+settings_path, script_dir = sys.argv[1], sys.argv[2]
+data = {}
+if os.path.exists(settings_path):
+    with open(settings_path, "r", encoding="utf-8") as f:
+        content = f.read().strip()
+        if content:
+            data = json.loads(content)
+
+hooks = data.setdefault("hooks", {})
+hooks["SessionStart"] = [{"hooks": [{"type": "command", "command": f"bash {script_dir}/hooks/session_start.sh"}]}]
+hooks["Stop"] = [{"hooks": [{"type": "command", "command": f"bash {script_dir}/hooks/stop_check.sh"}]}]
+
+with open(settings_path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+PY
+  echo "[trj] Wired SessionStart and Stop hooks in $SETTINGS_FILE"
 fi

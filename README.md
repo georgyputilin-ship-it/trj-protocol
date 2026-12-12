@@ -1,32 +1,52 @@
 # trj-protocol
 
-**Task · Report · Journal — minimal file protocol & Stop-hook bridging chat planners (Claude, Antigravity) and terminal coding agents to save tokens.**
+**Stop-hook enforcement & token-saving `Task · Report · Journal` protocol bridging chat planners and terminal coding agents.**
 
-> [Русская версия (README.ru.md)](./README.ru.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Claude Code Hooks](https://img.shields.io/badge/Claude%20Code-SessionStart%20%2B%20Stop-orange.svg)](#quick-start)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(bash%20%2B%20python3)-brightgreen.svg)](#quick-start)
 
-`trj-protocol` is not another bloated agent framework. It is a single, lightweight **project-control building block** (3 plain Markdown files + 2 shell hooks) designed to coordinate **chat-based planners** and **terminal coding agents** without burning your context window.
-
----
-
-## What Problem It Solves (and Why It Saves Tokens)
-
-When you plan in a chat (Antigravity, Claude) and execute in terminal agents (Claude Code, Cursor, Codex), two things go wrong:
-1. **Token waste:** You paste long context into the terminal, or ask the chat to read huge diffs and terminal logs.
-2. **Broken continuity:** Terminal agents finish work without leaving a structured trail, or forget what happened two sessions ago.
-
-**`trj-protocol` fixes both with 3 contracts and a hard `Stop` hook:**
-- **Save tokens in chat:** The planner writes a concise `TASK_NNN.md` and only reads `REPORT_NNN.md` + the tail of `JOURNAL.md` — never raw terminal noise.
-- **Save tokens in terminal:** On `SessionStart`, the hook injects only the **last 15 lines** of `JOURNAL.md` plus the active `TASK_NNN.md`.
-- **Enforce accountability (`exit 2`):** If the terminal agent modified files in git during the session but did not update `JOURNAL.md`, the `Stop` hook blocks exit until it logs what it did.
-- **Clean git history:** Store `_TRJ/` outside your code repository (Obsidian, Drive, iCloud) via `.trj/link` so both chat and terminal agents see the exact same project track without polluting `git log`.
+`trj-protocol` is a lightweight building block for AI-assisted development. Instead of burning tokens by pasting long histories or trusting prompts that agents ignore, it connects **chat planners** (Claude, Antigravity) and **terminal agents** (Claude Code, Cursor, Codex) through 3 plain Markdown contracts and a hard `Stop` hook.
 
 ---
 
-## How the Protocol Works
+## Why Use `trj-protocol`?
+
+| Without `trj-protocol` | With `trj-protocol` |
+|---|---|
+| Re-explaining project context every session (~10k–20k tokens) | `SessionStart` injects only the last 15 lines of `JOURNAL.md` (~250 tokens) |
+| Agents ignore *"please update memory.md"* prompts | `Stop` hook blocks exit (`exit 2`) if code changed without a `JOURNAL.md` entry |
+| Chat planner forced to read huge diffs & terminal logs | Chat writes `TASK_NNN.md` and reads only `REPORT_NNN.md` |
+| `memory-bank/` folders pollute `git log` | Optional `.trj/link` stores `_TRJ/` outside git (Obsidian, Drive, iCloud) |
+
+---
+
+## What It Looks Like in Your Terminal
+
+**1. On `SessionStart`** — automatically injects recent history and snapshots `git status`:
+```text
+[trj] SessionStart 2026-12-12 14:25 · repo: /path/to/your-project
+--- [trj] Recent journal entries (_TRJ/JOURNAL.md) ---
+## 2026-12-12 14:20 · 001 · Auth client timeout & retry
+Added 5s timeout and single 502/504 retry in src/auth/client.py. pytest passed (2/2).
+--- [trj] End of recent journal ---
+```
+
+**2. On `Stop`** — if git files changed during the session and `JOURNAL.md` wasn't updated, exit is blocked:
+```text
+[trj] Repo has changes from this session, but JOURNAL.md was not updated.
+Append an entry to _TRJ/JOURNAL.md (format: '## YYYY-MM-DD HH:MM · <task> · <summary>') before finishing.
+(exit code 2)
+```
+*(Never blocks twice in a row via `stop_hook_active` check, so you can never get stuck.)*
+
+---
+
+## How the Loop Works
 
 ```mermaid
 flowchart LR
-    C["Chat Planner (Antigravity / Claude)"] -->|"1. Writes TASK_NNN.md"| T["Terminal Agent (CLI / IDE)"]
+    C["Chat Planner (Claude / Antigravity)"] -->|"1. Writes TASK_NNN.md"| T["Terminal Agent (CLI / IDE)"]
     T -->|"2. Edits code & runs tests"| R["3. Writes REPORT_NNN.md"]
     R -->|"4. Appends 2-3 lines"| J["JOURNAL.md (append-only)"]
     J -->|"5. Tail loaded on SessionStart"| C
@@ -40,35 +60,30 @@ flowchart LR
 
 ---
 
-## Quick Start (30 Seconds)
+## Quick Start
 
-### 1. Clone `trj-protocol`
+### 1. Clone once
 ```bash
-git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/code/trj-protocol
+git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/.trj-protocol
 ```
 
-### 2. Initialize `_TRJ/` in your project
-Local `_TRJ/` inside the repo:
+### 2. Initialize & wire hooks in 1 command
+Inside your project repository:
 ```bash
-cd /path/to/your-project
-bash ~/code/trj-protocol/init.sh
+bash ~/.trj-protocol/init.sh --hooks
 ```
-Or keep `_TRJ/` outside git (e.g., in Notes / Obsidian / Drive):
+This creates `./_TRJ/JOURNAL.md` and automatically wires `SessionStart` + `Stop` hooks into `.claude/settings.local.json`.
+
+**Optional — keep `_TRJ/` outside git** (e.g. Obsidian, iCloud, Google Drive):
 ```bash
-bash ~/code/trj-protocol/init.sh --link ~/Notes/your-project
+bash ~/.trj-protocol/init.sh --hooks --link ~/Notes/your-project
 ```
-*(Pass `--lang ru` for Russian templates: `ЗАДАЧА`, `ОТЧЁТ`, `ЖУРНАЛ`.)*
 
 ### 3. Add an agent adapter
-Copy the matching adapter from [`adapters/`](./adapters):
-- **Antigravity:** [`adapters/SKILL.md`](./adapters/SKILL.md)
+Copy the matching file from [`adapters/`](./adapters):
 - **Claude Code:** [`adapters/CLAUDE.md`](./adapters/CLAUDE.md)
+- **Antigravity:** [`adapters/SKILL.md`](./adapters/SKILL.md)
 - **Cursor / Codex / Universal:** [`adapters/AGENTS.md`](./adapters/AGENTS.md)
-
-### 4. Enable `SessionStart` + `Stop` hooks (Claude Code)
-Merge [`hooks/settings.json.example`](./hooks/settings.json.example) into `.claude/settings.local.json` and point the paths to `~/code/trj-protocol/hooks/`:
-- `session_start.sh` loads the last 15 lines of `JOURNAL.md` and snapshots `HEAD` + `git status`.
-- `stop_check.sh` blocks session exit (`exit 2`) if code changed without a `JOURNAL.md` update (never blocks twice in a row).
 
 ---
 

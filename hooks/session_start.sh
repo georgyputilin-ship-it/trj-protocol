@@ -32,17 +32,11 @@ if [ -n "$LINK_FILE" ]; then
       "~"*) JOURNAL_PATH="${JOURNAL_REL/#\~/$HOME}" ;;
       *) JOURNAL_PATH="$PROJECT_DIR/$JOURNAL_REL" ;;
     esac
-  elif [ -f "$PROJECT_DIR/_TRJ/JOURNAL.md" ]; then
+  else
     JOURNAL_PATH="$PROJECT_DIR/_TRJ/JOURNAL.md"
-  elif [ -f "$PROJECT_DIR/_TRJ/ЖУРНАЛ.md" ]; then
-    JOURNAL_PATH="$PROJECT_DIR/_TRJ/ЖУРНАЛ.md"
   fi
 else
-  if [ -f "$DIR/_TRJ/JOURNAL.md" ]; then
-    JOURNAL_PATH="$DIR/_TRJ/JOURNAL.md"
-  elif [ -f "$DIR/_TRJ/ЖУРНАЛ.md" ]; then
-    JOURNAL_PATH="$DIR/_TRJ/ЖУРНАЛ.md"
-  fi
+  JOURNAL_PATH="$DIR/_TRJ/JOURNAL.md"
 fi
 
 date +%s > "$CACHE_DIR/start_$SID"
@@ -51,19 +45,14 @@ git -C "$DIR" status --porcelain 2>/dev/null | shasum | cut -c1-40 > "$CACHE_DIR
 
 echo "[trj] SessionStart $(date '+%Y-%m-%d %H:%M') · repo: $DIR"
 
-if [ -z "$JOURNAL_PATH" ]; then
-  echo "[trj] No _TRJ/JOURNAL.md or .trj/link found. Run init.sh to set up."
+if [ ! -f "$JOURNAL_PATH" ]; then
+  echo "[trj] No JOURNAL.md found at $JOURNAL_PATH. Run init.sh to set up."
   exit 0
 fi
 
 echo "$JOURNAL_PATH" > "$CACHE_DIR/journal_$SID"
-
-if [ -f "$JOURNAL_PATH" ]; then
-  echo "--- [trj] Recent journal entries ($JOURNAL_PATH) ---"
-  tail -n 15 "$JOURNAL_PATH"
-  echo "--- [trj] End of recent journal ---"
-else
-  echo "[trj] Warning: journal file not found at $JOURNAL_PATH"
-fi
+echo "--- [trj] Recent journal entries ($JOURNAL_PATH) ---"
+tail -n 15 "$JOURNAL_PATH"
+echo "--- [trj] End of recent journal ---"
 
 exit 0
