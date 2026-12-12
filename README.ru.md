@@ -44,7 +44,7 @@ flowchart LR
 
 ### 1. Склонируйте `trj-protocol`
 ```bash
-git clone https://github.com/<your-username>/trj-protocol.git ~/code/trj-protocol
+git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/code/trj-protocol
 ```
 
 ### 2. Инициализируйте `_TRJ/` в проекте
