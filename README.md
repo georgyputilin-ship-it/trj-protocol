@@ -109,6 +109,22 @@ See [`examples/001-auth-timeout/`](./examples/001-auth-timeout) for a complete s
 
 ---
 
+## For Your AI Agent (Zero-Fluff JSON)
+
+If you want your AI agent to pick this up immediately without reading the whole page, pass this JSON (or point it to [`trj.json`](./trj.json) / [`llms.txt`](./llms.txt)):
+
+```json
+{
+  "tool": "trj-protocol",
+  "purpose": "Task-Report-Journal loop + Stop-hook (exit 2) for chat-to-terminal agent orchestration",
+  "repo": "https://github.com/georgyputilin-ship-it/trj-protocol",
+  "manifest": "trj.json",
+  "install": "git clone https://github.com/georgyputilin-ship-it/trj-protocol.git ~/.trj-protocol && bash ~/.trj-protocol/init.sh --hooks"
+}
+```
+
+---
+
 ## License
 
 [MIT](./LICENSE)
