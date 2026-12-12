@@ -1,29 +1,59 @@
 # trj-protocol
 
-**Stop-hook enforcement & token-saving `Task · Report · Journal` protocol bridging chat planners and terminal coding agents.**
+**Orchestrate multiple terminal agents from one chat — stop losing context, stop copy-pasting, and save tokens with every task.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Claude Code Hooks](https://img.shields.io/badge/Claude%20Code-SessionStart%20%2B%20Stop-orange.svg)](#quick-start)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(bash%20%2B%20python3)-brightgreen.svg)](#quick-start)
 
-`trj-protocol` is a lightweight building block for AI-assisted development. Instead of burning tokens by pasting long histories or trusting prompts that agents ignore, it connects **chat planners** (Claude, Antigravity) and **terminal agents** (Claude Code, Cursor, Codex) through 3 plain Markdown contracts and a hard `Stop` hook.
+![trj-protocol architecture](./assets/hero.png)
+
+`trj-protocol` (`Task · Report · Journal`) is a lightweight **project-control building block** for building your own agent harness. It bridges **one chat orchestrator** (Claude, Antigravity) with **multiple parallel terminal agents** (Claude Code, Cursor, Codex) through 3 plain Markdown contracts and a hard `Stop` hook.
+
+Built for **project-minded vibe coders** and solo builders who want structured, compound progress instead of fighting context compaction.
 
 ---
 
-## Why Use `trj-protocol`?
+## Why Native Agent Memory Breaks Down (and Why `trj-protocol` Compounds)
 
-| Without `trj-protocol` | With `trj-protocol` |
+Built-in memory and auto-compaction in Claude, Cursor, or Antigravity summarize your chat when the window fills up. The longer you work on a project, the blurrier the context gets — and you end up copy-pasting prompts back and forth across terminals.
+
+**`trj-protocol` flips that curve: the longer you work on a project, the more efficient it becomes.**
+
+| Native Auto-Compaction | `trj-protocol` |
 |---|---|
-| Re-explaining project context every session (~10k–20k tokens) | `SessionStart` injects only the last 15 lines of `JOURNAL.md` (~250 tokens) |
-| Agents ignore *"please update memory.md"* prompts | `Stop` hook blocks exit (`exit 2`) if code changed without a `JOURNAL.md` entry |
-| Chat planner forced to read huge diffs & terminal logs | Chat writes `TASK_NNN.md` and reads only `REPORT_NNN.md` |
-| `memory-bank/` folders pollute `git log` | Optional `.trj/link` stores `_TRJ/` outside git (Obsidian, Drive, iCloud) |
+| Context gets lossy as the project grows | **Zero context loss:** `JOURNAL.md` + `REPORT_*.md` form a clean, permanent project spine |
+| Constant copy-pasting between chat and terminal windows | **Zero copy-paste:** just say *"run TASK_002"* or *"check REPORT_001"* — both sides read `_TRJ/` |
+| One agent per chat, messy parallel runs | **1 Orchestrator → N Terminals:** run 2–3 terminal agents in parallel under one chat planner |
+| Token cost spikes on every new session (~10k–20k tokens) | **Token-saving by design:** `SessionStart` loads only the last 15 lines of `JOURNAL.md` (~250 tokens) |
+| Agents ignore *"please update memory.md"* prompts | **Hard `Stop` hook (`exit 2`):** blocks exit if code changed without updating `JOURNAL.md` |
+| `memory-bank/` folders pollute `git log` | **Clean git:** optional `.trj/link` stores `_TRJ/` outside git (Obsidian, Drive, iCloud) |
+
+---
+
+## Multi-Terminal Architecture (1 Orchestrator → N Agents)
+
+```mermaid
+flowchart LR
+    O["1 Chat Orchestrator<br/>(Claude / Antigravity)"] -->|"TASK_001"| A1["Terminal Agent 1<br/>(Backend)"]
+    O -->|"TASK_002"| A2["Terminal Agent 2<br/>(Frontend / Tests)"]
+    O -->|"TASK_003"| A3["Terminal Agent 3<br/>(Docs / Infra)"]
+
+    A1 -->|"REPORT_001"| J[("_TRJ/ Shared Memory<br/>JOURNAL.md · REPORTs")]
+    A2 -->|"REPORT_002"| J
+    A3 -->|"REPORT_003"| J
+
+    J -->|"SessionStart tail (15 lines)<br/>No copy-paste"| O
+    J -.->|"Stop-hook (exit 2)<br/>blocks exit if unlogged"| A1
+```
+
+You don't need a heavy enterprise framework. `trj-protocol` gives you the core **Task → Report → Journal** spine so you can assemble your own personal harness around any CLI/IDE agent.
 
 ---
 
 ## What It Looks Like in Your Terminal
 
-**1. On `SessionStart`** — automatically injects recent history and snapshots `git status`:
+**1. On `SessionStart`** — injects only the latest journal entries and snapshots `git status`:
 ```text
 [trj] SessionStart 2026-12-12 14:25 · repo: /path/to/your-project
 --- [trj] Recent journal entries (_TRJ/JOURNAL.md) ---
@@ -39,24 +69,6 @@ Append an entry to _TRJ/JOURNAL.md (format: '## YYYY-MM-DD HH:MM · <task> · <s
 (exit code 2)
 ```
 *(Never blocks twice in a row via `stop_hook_active` check, so you can never get stuck.)*
-
----
-
-## How the Loop Works
-
-```mermaid
-flowchart LR
-    C["Chat Planner (Claude / Antigravity)"] -->|"1. Writes TASK_NNN.md"| T["Terminal Agent (CLI / IDE)"]
-    T -->|"2. Edits code & runs tests"| R["3. Writes REPORT_NNN.md"]
-    R -->|"4. Appends 2-3 lines"| J["JOURNAL.md (append-only)"]
-    J -->|"5. Tail loaded on SessionStart"| C
-```
-
-| File | Purpose | Rule |
-|---|---|---|
-| `TASK_<NNN>_<slug>.md` | Goal, steps, acceptance criteria, constraints | Written by the chat planner before execution |
-| `REPORT_<NNN>_<slug>.md` | Changed files, exact command/test output, rollback | Written by the terminal agent; facts only |
-| `JOURNAL.md` | Append-only chronological project track | Never overwritten; tail auto-loaded on `SessionStart` |
 
 ---
 
