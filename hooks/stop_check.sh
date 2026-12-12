@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# zoj Stop hook
+# trj-protocol Stop hook
 # Blocks session exit (exit 2) if git repo changed during the session
 # but JOURNAL.md was not updated. Never blocks twice in a row.
 
@@ -9,7 +9,7 @@ INPUT=$(cat)
 read -r SID ACTIVE <<<"$(printf '%s' "$INPUT" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("session_id","default"), str(d.get("stop_hook_active",False)).lower())' 2>/dev/null || echo "default false")"
 [ "$ACTIVE" = "true" ] && exit 0
 
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zoj"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/trj"
 SID=${SID:-default}
 
 [ -f "$CACHE_DIR/start_$SID" ] && [ -f "$CACHE_DIR/journal_$SID" ] || exit 0
@@ -34,5 +34,5 @@ if [ -f "$JOURNAL_PATH" ]; then
   [ "$MTIME" -ge "$START" ] && exit 0
 fi
 
-echo "[zoj] Repo has changes from this session, but the journal was not updated. Append an entry to $JOURNAL_PATH (format: '## YYYY-MM-DD HH:MM · <task> · <summary>') before finishing." >&2
+echo "[trj] Repo has changes from this session, but JOURNAL.md was not updated. Append an entry to $JOURNAL_PATH (format: '## YYYY-MM-DD HH:MM · <task> · <summary>') before finishing." >&2
 exit 2

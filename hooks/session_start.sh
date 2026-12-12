@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# zoj SessionStart hook
+# trj-protocol SessionStart hook
 # Loads the tail of JOURNAL.md into agent context and snapshots git state.
 # Always exits 0 (non-blocking).
 
@@ -10,13 +10,13 @@ SID=$(printf '%s' "$INPUT" | python3 -c 'import sys,json; print(json.load(sys.st
 SID=${SID:-default}
 
 DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zoj"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/trj"
 mkdir -p "$CACHE_DIR"
 
-# Resolve journal path: .zoj/link -> .claude/project_link -> local _ZOJ/
+# Resolve journal path: .trj/link -> .claude/project_link -> local _TRJ/
 LINK_FILE=""
-if [ -f "$DIR/.zoj/link" ]; then
-  LINK_FILE="$DIR/.zoj/link"
+if [ -f "$DIR/.trj/link" ]; then
+  LINK_FILE="$DIR/.trj/link"
 elif [ -f "$DIR/.claude/project_link" ]; then
   LINK_FILE="$DIR/.claude/project_link"
 fi
@@ -32,16 +32,16 @@ if [ -n "$LINK_FILE" ]; then
       "~"*) JOURNAL_PATH="${JOURNAL_REL/#\~/$HOME}" ;;
       *) JOURNAL_PATH="$PROJECT_DIR/$JOURNAL_REL" ;;
     esac
-  elif [ -f "$PROJECT_DIR/_ZOJ/JOURNAL.md" ]; then
-    JOURNAL_PATH="$PROJECT_DIR/_ZOJ/JOURNAL.md"
-  elif [ -f "$PROJECT_DIR/_ZOJ/ЖУРНАЛ.md" ]; then
-    JOURNAL_PATH="$PROJECT_DIR/_ZOJ/ЖУРНАЛ.md"
+  elif [ -f "$PROJECT_DIR/_TRJ/JOURNAL.md" ]; then
+    JOURNAL_PATH="$PROJECT_DIR/_TRJ/JOURNAL.md"
+  elif [ -f "$PROJECT_DIR/_TRJ/ЖУРНАЛ.md" ]; then
+    JOURNAL_PATH="$PROJECT_DIR/_TRJ/ЖУРНАЛ.md"
   fi
 else
-  if [ -f "$DIR/_ZOJ/JOURNAL.md" ]; then
-    JOURNAL_PATH="$DIR/_ZOJ/JOURNAL.md"
-  elif [ -f "$DIR/_ZOJ/ЖУРНАЛ.md" ]; then
-    JOURNAL_PATH="$DIR/_ZOJ/ЖУРНАЛ.md"
+  if [ -f "$DIR/_TRJ/JOURNAL.md" ]; then
+    JOURNAL_PATH="$DIR/_TRJ/JOURNAL.md"
+  elif [ -f "$DIR/_TRJ/ЖУРНАЛ.md" ]; then
+    JOURNAL_PATH="$DIR/_TRJ/ЖУРНАЛ.md"
   fi
 fi
 
@@ -49,21 +49,21 @@ date +%s > "$CACHE_DIR/start_$SID"
 git -C "$DIR" rev-parse HEAD > "$CACHE_DIR/head_$SID" 2>/dev/null || true
 git -C "$DIR" status --porcelain 2>/dev/null | shasum | cut -c1-40 > "$CACHE_DIR/st_$SID" || true
 
-echo "[zoj] SessionStart $(date '+%Y-%m-%d %H:%M') · repo: $DIR"
+echo "[trj] SessionStart $(date '+%Y-%m-%d %H:%M') · repo: $DIR"
 
 if [ -z "$JOURNAL_PATH" ]; then
-  echo "[zoj] No _ZOJ/JOURNAL.md or .zoj/link found. Run init.sh to set up."
+  echo "[trj] No _TRJ/JOURNAL.md or .trj/link found. Run init.sh to set up."
   exit 0
 fi
 
 echo "$JOURNAL_PATH" > "$CACHE_DIR/journal_$SID"
 
 if [ -f "$JOURNAL_PATH" ]; then
-  echo "--- [zoj] Recent journal entries ($JOURNAL_PATH) ---"
+  echo "--- [trj] Recent journal entries ($JOURNAL_PATH) ---"
   tail -n 15 "$JOURNAL_PATH"
-  echo "--- [zoj] End of recent journal ---"
+  echo "--- [trj] End of recent journal ---"
 else
-  echo "[zoj] Warning: journal file not found at $JOURNAL_PATH"
+  echo "[trj] Warning: journal file not found at $JOURNAL_PATH"
 fi
 
 exit 0

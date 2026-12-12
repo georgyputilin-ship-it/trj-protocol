@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /path/to/zoj/hooks/session_start.sh"
+            "command": "bash /path/to/trj-protocol/hooks/session_start.sh"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /path/to/zoj/hooks/stop_check.sh"
+            "command": "bash /path/to/trj-protocol/hooks/stop_check.sh"
           }
         ]
       }

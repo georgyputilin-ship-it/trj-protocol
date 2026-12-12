@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Initialize a _ZOJ/ directory in the current project or at an external path.
+# Initialize a _TRJ/ directory in the current project or at an external path.
 # Usage:
-#   bash init.sh                        # creates ./_ZOJ (EN templates)
-#   bash init.sh --lang ru              # creates ./_ZOJ (RU templates)
-#   bash init.sh --link ~/Notes/myproj  # creates _ZOJ in external dir and writes .zoj/link
+#   bash init.sh                        # creates ./_TRJ (EN templates)
+#   bash init.sh --lang ru              # creates ./_TRJ (RU templates)
+#   bash init.sh --link ~/Notes/myproj  # creates _TRJ in external dir and writes .trj/link
 
 set -euo pipefail
 
@@ -39,35 +39,25 @@ fi
 
 TPL_DIR="$SCRIPT_DIR/templates/$LANG_CODE"
 
+if [ "$LANG_CODE" = "ru" ]; then
+  JOURNAL_NAME="ЖУРНАЛ.md"
+else
+  JOURNAL_NAME="JOURNAL.md"
+fi
+
 if [ -n "$EXTERNAL_DIR" ]; then
   TARGET_PROJECT="${EXTERNAL_DIR/#\~/$HOME}"
-  ZOJ_DIR="$TARGET_PROJECT/_ZOJ"
-  mkdir -p "$ZOJ_DIR" ".zoj"
-  if [ "$LANG_CODE" = "ru" ]; then
-    JOURNAL_NAME="ЖУРНАЛ.md"
-    DEBT_NAME="ДОЛГ.md"
-  else
-    JOURNAL_NAME="JOURNAL.md"
-    DEBT_NAME="DEBT.md"
-  fi
-  [ -f "$ZOJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$ZOJ_DIR/$JOURNAL_NAME"
-  [ -f "$ZOJ_DIR/$DEBT_NAME" ] || cp "$TPL_DIR/DEBT.md" "$ZOJ_DIR/$DEBT_NAME"
-  cat > ".zoj/link" <<EOF
+  TRJ_DIR="$TARGET_PROJECT/_TRJ"
+  mkdir -p "$TRJ_DIR" ".trj"
+  [ -f "$TRJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/$JOURNAL_NAME"
+  cat > ".trj/link" <<EOF
 PROJECT_DIR=$EXTERNAL_DIR
-JOURNAL=_ZOJ/$JOURNAL_NAME
+JOURNAL=_TRJ/$JOURNAL_NAME
 EOF
-  echo "[zoj] Initialized external memory at $ZOJ_DIR and linked via .zoj/link"
+  echo "[trj] Initialized external memory at $TRJ_DIR and linked via .trj/link"
 else
-  ZOJ_DIR="./_ZOJ"
-  mkdir -p "$ZOJ_DIR"
-  if [ "$LANG_CODE" = "ru" ]; then
-    JOURNAL_NAME="ЖУРНАЛ.md"
-    DEBT_NAME="ДОЛГ.md"
-  else
-    JOURNAL_NAME="JOURNAL.md"
-    DEBT_NAME="DEBT.md"
-  fi
-  [ -f "$ZOJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$ZOJ_DIR/$JOURNAL_NAME"
-  [ -f "$ZOJ_DIR/$DEBT_NAME" ] || cp "$TPL_DIR/DEBT.md" "$ZOJ_DIR/$DEBT_NAME"
-  echo "[zoj] Initialized local memory at $ZOJ_DIR"
+  TRJ_DIR="./_TRJ"
+  mkdir -p "$TRJ_DIR"
+  [ -f "$TRJ_DIR/$JOURNAL_NAME" ] || cp "$TPL_DIR/JOURNAL.md" "$TRJ_DIR/$JOURNAL_NAME"
+  echo "[trj] Initialized local memory at $TRJ_DIR"
 fi

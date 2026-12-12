@@ -1,21 +1,19 @@
 ---
-name: zoj
+name: trj-protocol
 description: >-
-  File-based project memory and execution harness (Task · Report · Journal + Debt).
-  Use when starting work on a project, writing a task spec, submitting a report,
-  or logging completed work to JOURNAL.md.
+  Minimal file protocol (Task · Report · Journal) for coordinating chat planners
+  and terminal coding agents while saving tokens and preserving project state.
 ---
 
-# ZOJ Harness (Task · Report · Journal + Debt)
+# TRJ Protocol (Task · Report · Journal)
 
-## Structure (`_ZOJ/`)
-- `JOURNAL.md` — append-only chronological log (`## YYYY-MM-DD HH:MM · <task> · <title>` + 2–3 lines summary). Never delete past entries.
-- `DEBT.md` — deferred work, tech debt, and follow-up ideas.
+## Structure (`_TRJ/`)
 - `TASK_<NNN>_<slug>.md` — orchestrator spec (Goal, Steps, Acceptance Criteria, Constraints).
-- `REPORT_<NNN>_<slug>.md` — executor report (Done, Verification commands & output, Rollback, Open Questions).
+- `REPORT_<NNN>_<slug>.md` — executor report (Changed files, exact verification output, Rollback).
+- `JOURNAL.md` — append-only chronological log (`## YYYY-MM-DD HH:MM · <task> · <title>` + 2–3 lines summary). Never delete past entries.
 
 ## Workflow
-1. **Before starting:** Read `_ZOJ/JOURNAL.md` (at least the last entries) and `_ZOJ/DEBT.md`. If `.zoj/link` exists, resolve the external `_ZOJ/` path from `PROJECT_DIR`.
-2. **During work:** Execute the task in `TASK_*.md` (or user request), verify with real commands/tests, and write `REPORT_*.md`.
-3. **Before finishing:** Append a summary entry to the bottom of `JOURNAL.md` and update `DEBT.md` if anything was deferred.
-4. **Safety gate:** Always ask explicit confirmation before deleting files, accessing/printing secrets or credentials, or pushing to prod/public remotes.
+1. **Before starting:** Read the latest entries in `_TRJ/JOURNAL.md` (or resolve `PROJECT_DIR` from `.trj/link`).
+2. **During work:** Execute the spec in `TASK_*.md`, verify with real commands/tests, and write `REPORT_*.md`.
+3. **Before finishing:** Append a 2–3 line summary to the bottom of `JOURNAL.md`.
+4. **Safety gate:** Ask explicit confirmation before deleting files, accessing/printing secrets, or pushing to prod/public remotes.
