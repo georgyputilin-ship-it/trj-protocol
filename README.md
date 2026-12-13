@@ -14,18 +14,19 @@ Built for **project-minded vibe coders** and solo builders who want structured, 
 
 ---
 
-## Why Native Agent Memory Breaks Down (and Why `trj-protocol` Compounds)
+## Why `trj-protocol` Beats Auto-Compaction & Heavy RAG
 
-Built-in memory and auto-compaction in Claude, Cursor, or Antigravity summarize your chat when the window fills up. The longer you work on a project, the blurrier the context gets — and you end up copy-pasting prompts back and forth across terminals.
+Built-in memory and auto-compaction in Claude, Cursor, or Antigravity summarize your chat when the window fills up. Meanwhile, setting up **RAG (vector DBs, embeddings, chunking)** for coding workflows adds heavy infrastructure and only gives *probabilistic* search over old text—without enforcing execution discipline.
 
-**`trj-protocol` flips that curve: the longer you work on a project, the more efficient it becomes.**
+**`trj-protocol` takes a deterministic, zero-RAG approach:** all agents share **one live place** of tasks, execution reports, and a chronological journal—so multiple agents coordinate **in real time** without RAG or copy-pasting.
 
-| Native Auto-Compaction | `trj-protocol` |
+| Heavy RAG / Auto-Compaction | `trj-protocol` |
 |---|---|
-| Context gets lossy as the project grows | **Zero context loss:** `JOURNAL.md` + `REPORT_*.md` form a clean, permanent project spine |
-| Constant copy-pasting between chat and terminal windows | **Zero copy-paste:** just say *"run TASK_002"* or *"check REPORT_001"* — both sides read `_TRJ/` |
-| One agent per chat, messy parallel runs | **1 Orchestrator → N Terminals:** run 2–3 terminal agents in parallel under one chat planner |
-| Token cost spikes on every new session (re-explaining history) | **Token-saving by design:** `SessionStart` loads only the last 15 lines of `JOURNAL.md` (~250 tokens) |
+| Probabilistic vector search or lossy compaction | **Deterministic coordination:** one shared place for active `TASK`s, `REPORT`s, and `JOURNAL.md` history |
+| Needs vector DBs, embeddings, or MCP servers | **No RAG needed:** 3 plain Markdown contracts + 2 bash hooks, instant cross-agent handoff |
+| Constant copy-pasting between chat and terminal windows | **Zero copy-paste:** just say *"run TASK_002"* or *"check REPORT_001"* — every agent reads `_TRJ/` |
+| One agent per chat, messy parallel runs | **1 Orchestrator → N Terminals:** link multiple parallel agents in real time through one shared task/report bus |
+| Token cost spikes on every new session (re-explaining history) | **Token-saving by design:** `SessionStart` loads only the active context and recent `JOURNAL.md` tail |
 | Agents ignore *"please update memory.md"* prompts | **Hard `Stop` hook (`exit 2`):** blocks exit if code changed without updating `JOURNAL.md` |
 | `memory-bank/` folders pollute `git log` | **Clean git:** optional `.trj/link` stores `_TRJ/` outside git (Obsidian, Drive, iCloud) |
 
