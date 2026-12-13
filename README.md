@@ -6,7 +6,7 @@
 [![Claude Code Hooks](https://img.shields.io/badge/Claude%20Code-SessionStart%20%2B%20Stop-orange.svg)](#quick-start)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(bash%20%2B%20python3)-brightgreen.svg)](#quick-start)
 
-![trj-protocol architecture](./assets/hero.png)
+![trj-protocol architecture](./assets/blueprint.png)
 
 `trj-protocol` (`Task · Report · Journal`) is a lightweight **project-control building block** for building your own agent harness. It bridges **one chat orchestrator** (Claude, Antigravity) with **multiple parallel terminal agents** (Claude Code, Cursor, Codex) through 3 plain Markdown contracts and a hard `Stop` hook.
 
